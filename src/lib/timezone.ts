@@ -21,3 +21,22 @@ export function isValidTimezone(tz: string): boolean {
     return false;
   }
 }
+
+/**
+ * Whole calendar days from `from` to `to` as seen in `tz` (midnight-to-midnight,
+ * not elapsed 24h blocks): something that happened the day before yesterday is
+ * always 2, regardless of the time of day. Falls back to UTC if `tz` is invalid.
+ * Never negative.
+ */
+export function calendarDaysBetween(from: Date, to: Date, tz: string): number {
+  const zone = isValidTimezone(tz) ? tz : 'UTC';
+  const fmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: zone, year: 'numeric', month: 'numeric', day: 'numeric',
+  });
+  const dayNumber = (d: Date): number => {
+    const part = (type: string) =>
+      Number(fmt.formatToParts(d).find((p) => p.type === type)?.value);
+    return Date.UTC(part('year'), part('month') - 1, part('day')) / 86_400_000;
+  };
+  return Math.max(0, dayNumber(to) - dayNumber(from));
+}

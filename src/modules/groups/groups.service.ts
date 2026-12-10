@@ -6,7 +6,7 @@ import {
   assertKeyOwnedBy,
 } from '../../lib/upload-module.js';
 import { notify } from '../notifications/notifications.service.js';
-import { listGroupSharedContent } from '../shares/shares.service.js';
+import { listGroupSharedContent, countGroupPosts } from '../shares/shares.service.js';
 import { PLAN_GROUP_LIMIT, PLAN_GROUP_PARTICIPANT_LIMIT } from '../../config/plans.js';
 import type { SubscriptionPlan } from '../../generated/prisma/enums.js';
 import type {
@@ -226,11 +226,14 @@ export async function getGroup(userId: string, groupId: string) {
   });
   if (!group) throw Errors.notFound('Group not found');
 
-  const avatarUrl = group.avatarKey
-    ? await generateSignedDownloadUrl(group.avatarKey, 3600).catch(() => null)
-    : null;
+  const [avatarUrl, posts] = await Promise.all([
+    group.avatarKey
+      ? generateSignedDownloadUrl(group.avatarKey, 3600).catch(() => null)
+      : null,
+    countGroupPosts([group.id]),
+  ]);
 
-  return { ...group, avatarUrl };
+  return { ...group, avatarUrl, postCount: posts.get(group.id) ?? 0 };
 }
 
 /**
@@ -269,6 +272,8 @@ export async function listMyGroups(userId: string, q: ListMyGroupsQuery) {
     },
   });
 
+  const posts = await countGroupPosts(rows.map((r) => r.group.id));
+
   const items = rows.map((r) => ({
     id: r.group.id,
     name: r.group.name,
@@ -279,6 +284,7 @@ export async function listMyGroups(userId: string, q: ListMyGroupsQuery) {
     myRole: r.role,
     joinedAt: r.joinedAt,
     participantCount: r.group._count.participants,
+    postCount: posts.get(r.group.id) ?? 0,
   }));
 
   const nextCursor =

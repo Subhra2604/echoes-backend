@@ -12,6 +12,10 @@ export const updateProfileSchema = z.object({
       message: 'Unknown timezone — expected an IANA zone like "Asia/Kolkata"',
     })
     .optional(),
+  // Profile photo. The S3 key returned by POST /api/uploads/presign
+  // (category=profile) after the file has been uploaded. Omit = unchanged,
+  // null = remove the photo.
+  avatarKey: z.string().min(1).max(500).nullable().optional(),
 });
 
 // [GAP §1] account deletion is PERMANENT and cascades; the client asked for an

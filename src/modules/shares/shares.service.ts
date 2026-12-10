@@ -3,6 +3,7 @@ import { Errors } from '../../lib/errors.js';
 import { logger } from '../../lib/logger.js';
 import { generateSignedDownloadUrl } from '../../lib/upload-module.js';
 import { notify } from '../notifications/notifications.service.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import type {
   ShareContentInput,
   ListReceivedSharesQuery,
@@ -240,6 +241,31 @@ export async function deleteShare(actorUserId: string, shareId: string): Promise
 // ── Group feed integration ───────────────────────────────────────────────────
 
 /**
+ * What counts as a "post" in a group: a live share whose source memory /
+ * voice recording still exists. The feed and the post counts both use this, so
+ * the number on a group card always matches what opens inside it.
+ */
+const visibleGroupShareWhere = {
+  recipientType: 'GROUP',
+  deletedAt: null,
+  OR: [
+    { contentType: 'MEMORY', memory: { deletedAt: null } },
+    { contentType: 'VOICE_RECORDING', voiceRecording: { deletedAt: null } },
+  ],
+} satisfies Prisma.ContentShareWhereInput;
+
+/** Post count per group, one grouped query. Groups with no posts are omitted from the map. */
+export async function countGroupPosts(groupIds: string[]): Promise<Map<string, number>> {
+  if (groupIds.length === 0) return new Map();
+  const rows = await prisma.contentShare.groupBy({
+    by: ['groupId'],
+    where: { ...visibleGroupShareWhere, groupId: { in: groupIds } },
+    _count: { _all: true },
+  });
+  return new Map(rows.flatMap((r) => (r.groupId ? [[r.groupId, r._count._all] as const] : [])));
+}
+
+/**
  * List ContentShare rows targeting a group. Called by the groups module to
  * power GET /api/groups/:groupId/media (kept as one endpoint so the frontend
  * gets a merged feed — memory + voice recording — sorted by sharedAt).
@@ -252,13 +278,8 @@ export async function listGroupSharedContent(
 ) {
   const rows = await prisma.contentShare.findMany({
     where: {
-      recipientType: 'GROUP',
+      ...visibleGroupShareWhere,
       groupId,
-      deletedAt: null,
-      OR: [
-        { contentType: 'MEMORY', memory: { deletedAt: null } },
-        { contentType: 'VOICE_RECORDING', voiceRecording: { deletedAt: null } },
-      ],
       ...(q.cursor ? { sharedAt: { lt: new Date(q.cursor) } } : {}),
     },
     orderBy: { sharedAt: 'desc' },

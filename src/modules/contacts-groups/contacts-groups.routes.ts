@@ -5,6 +5,7 @@ import { requireAuth } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { prisma } from '../../lib/prisma.js';
 import { generateSignedDownloadUrl } from '../../lib/upload-module.js';
+import { countGroupPosts } from '../shares/shares.service.js';
 
 /**
  * GET /api/contacts-groups
@@ -156,6 +157,8 @@ async function fetchGroupsSlice(userId: string, q: Query) {
     }),
   ]);
 
+  const posts = await countGroupPosts(rows.map((r) => r.group.id));
+
   // Resolve avatar URLs in parallel — small N (<= groupLimit), so awaiting
   // sequentially would cost real time. Failures degrade to null (client
   // shows a placeholder).
@@ -170,6 +173,7 @@ async function fetchGroupsSlice(userId: string, q: Query) {
           )
         : null,
       participantCount: r.group._count.participants,
+      postCount: posts.get(r.group.id) ?? 0,
       myRole: r.role,
       joinedAt: r.joinedAt,
       createdAt: r.group.createdAt,

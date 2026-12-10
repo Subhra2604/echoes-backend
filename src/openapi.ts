@@ -202,10 +202,12 @@ registry.registerPath({
 // ── Users ─────────────────────────────────────────────────────────────────────
 registry.registerPath({
   method: 'get', path: '/api/users/me', tags: ['Users'], summary: 'Current user (plan, storage, ads flag)', security: secured,
+  description: 'Includes `avatar` ({ fileKey, contentType, fileUrl }; `fileUrl` is a signed URL valid for 1 hour; `null` when the user has no profile photo) alongside the raw `avatarKey`. Also includes `daysSinceLastVoiceRecording`: whole calendar days (in the user\'s profile timezone) since their most recent non-deleted voice recording — 0 = today, 1 = yesterday, 2 = day before yesterday. `null` if they have never recorded one.',
   responses: { 200: { description: 'Current user', ...J(Obj) }, ...errs(401) },
 });
 registry.registerPath({
-  method: 'patch', path: '/api/users/me', tags: ['Users'], summary: 'Update profile (name, timezone)', security: secured,
+  method: 'patch', path: '/api/users/me', tags: ['Users'], summary: 'Update profile (name, timezone, photo)', security: secured,
+  description: 'To change the profile photo: (1) POST /api/uploads/presign with category=profile, (2) upload the file to the returned S3 URL, (3) send the returned `key` here as `avatarKey`. The previous photo is deleted. Send `avatarKey: null` to remove the photo; omit it to leave the photo unchanged. The response includes `avatar` ({ fileKey, contentType, fileUrl }); GET /api/users/me returns the same `avatar` object.',
   request: { body: J(updateProfileSchema) },
   responses: { 200: { description: 'Updated', ...J(Obj) }, ...errs(400, 401) },
 });
@@ -759,6 +761,7 @@ registry.registerPath({
 registry.registerPath({
   method: 'get', path: '/api/groups', tags: ['Groups'],
   summary: 'List groups I belong to',
+  description: 'Each item includes `participantCount` (active members) and `postCount` (memories and voice recordings shared into the group — the same items GET /api/groups/{groupId}/media returns).',
   security: secured,
   request: { query: listMyGroupsQuerySchema },
   responses: {

@@ -4,30 +4,59 @@ import { PLAN_STORAGE_BYTES, PLAN_ADS_ENABLED, PLAN_MEMORIAL_LIMIT } from '../..
 import { toPublicSubscription } from '../billing/billing.entitlements.js';
 import { deleteObject } from '../../lib/s3.js';
 import { decryptSecret } from '../../lib/crypto.js';
+import { calendarDaysBetween } from '../../lib/timezone.js';
+import {
+  generateSignedDownloadUrl,
+  contentTypeFromKey,
+  assertKeyOwnedBy,
+  confirmUploaded,
+} from '../../lib/upload-module.js';
 import { revokeAppleRefreshToken } from '../auth/apple.client.js';
 import type { UpdateProfileInput } from './users.dto.js';
 import type { SubscriptionPlan } from '../../generated/prisma/enums.js';
 
+/**
+ * Profile photo in the same shape as memory files. `avatarKey` alone is a bare
+ * S3 key the app can't load. 1h expiry matches group avatars; a signing failure
+ * degrades to fileUrl: null rather than failing the request.
+ */
+async function buildAvatar(avatarKey: string | null) {
+  if (!avatarKey) return null;
+  return {
+    fileKey: avatarKey,
+    contentType: contentTypeFromKey('profile', avatarKey),
+    fileUrl: await generateSignedDownloadUrl(avatarKey, 3600).catch(() => null),
+  };
+}
+
 export async function getMe(userId: string) {
-  const user = await prisma.user.findUniqueOrThrow({
-    where: { id: userId },
-    select: {
-      id: true, email: true, fullName: true, timezone: true, avatarKey: true,
-      emailVerifiedAt: true, totpEnabled: true,
-      isFamilyUser: true, isLegacyOwner: true, isGuardian: true, platformRole: true,
-      plan: true, storageUsedBytes: true, isDeceased: true, createdAt: true,
-      subscription: {
-        select: {
-          status: true, billingInterval: true, trialEndsAt: true, currentPeriodEnd: true,
-          cancelAt: true, stripeSubscriptionId: true,
+  const [user, lastRecording] = await Promise.all([
+    prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: {
+        id: true, email: true, fullName: true, timezone: true, avatarKey: true,
+        emailVerifiedAt: true, totpEnabled: true,
+        isFamilyUser: true, isLegacyOwner: true, isGuardian: true, platformRole: true,
+        plan: true, storageUsedBytes: true, isDeceased: true, createdAt: true,
+        subscription: {
+          select: {
+            status: true, billingInterval: true, trialEndsAt: true, currentPeriodEnd: true,
+            cancelAt: true, stripeSubscriptionId: true,
+          },
         },
       },
-    },
-  });
+    }),
+    prisma.voiceRecording.findFirst({
+      where: { userId, deletedAt: null },
+      orderBy: { createdAt: 'desc' },
+      select: { createdAt: true },
+    }),
+  ]);
   const plan = user.plan as SubscriptionPlan;
   const { subscription: row, ...rest } = user;
   // Stub-row handling lives in toPublicSubscription (shared with /billing/entitlements).
   const subscription = toPublicSubscription(row);
+  const avatar = await buildAvatar(user.avatarKey);
   return {
     ...rest,
     storageUsedBytes: Number(user.storageUsedBytes),
@@ -37,15 +66,51 @@ export async function getMe(userId: string) {
     // null = no real Stripe subscription (never subscribed, or checkout was
     // started but never completed).
     subscription,
+    avatar, // null = no profile photo
+    // Calendar days (in the user's timezone) since their latest voice recording:
+    // 0 = today, 1 = yesterday, 2 = day before yesterday. null = never recorded.
+    daysSinceLastVoiceRecording: lastRecording
+      ? calendarDaysBetween(lastRecording.createdAt, new Date(), user.timezone)
+      : null,
   };
 }
 
 export async function updateProfile(userId: string, input: UpdateProfileInput) {
-  return prisma.user.update({
+  const { avatarKey } = input;
+
+  // Same upload flow as memories: the app presigns (category=profile), uploads
+  // straight to S3, then sends the key here. S3's presigned POST already enforced
+  // the type and size caps, so we only check ownership and that the file landed.
+  if (avatarKey) {
+    assertKeyOwnedBy('profile', userId, avatarKey);
+    if (!contentTypeFromKey('profile', avatarKey)) {
+      throw Errors.badRequest('Profile photo must be a JPG, PNG, WEBP, HEIC or HEIF image');
+    }
+    if (!(await confirmUploaded(avatarKey))) {
+      throw Errors.badRequest('Uploaded file not found in storage — upload may not have completed');
+    }
+  }
+
+  const previous =
+    avatarKey === undefined
+      ? null
+      : await prisma.user.findUnique({ where: { id: userId }, select: { avatarKey: true } });
+
+  const updated = await prisma.user.update({
     where: { id: userId },
-    data: { fullName: input.fullName, timezone: input.timezone },
-    select: { id: true, fullName: true, timezone: true },
+    data: { fullName: input.fullName, timezone: input.timezone, avatarKey },
+    select: { id: true, fullName: true, timezone: true, avatarKey: true },
   });
+
+  // The old photo is now orphaned — remove it (best-effort), unless a group
+  // still uses it as its avatar (groups share the same profile/ key space).
+  const old = previous?.avatarKey;
+  if (old && old !== updated.avatarKey) {
+    const stillUsed = await prisma.group.count({ where: { avatarKey: old } });
+    if (!stillUsed) await deleteObject(old).catch(() => undefined);
+  }
+
+  return { ...updated, avatar: await buildAvatar(updated.avatarKey) };
 }
 
 /**

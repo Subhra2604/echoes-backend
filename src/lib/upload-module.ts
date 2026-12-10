@@ -123,6 +123,18 @@ function extensionOf(filename: string): string {
   return m?.[1]?.toLowerCase() ?? '';
 }
 
+/**
+ * Best-effort MIME type for a stored key, derived from its file extension using
+ * the category's allow-list. For records that never persisted a contentType
+ * (e.g. User.avatarKey). Null when the extension is missing or not allowed.
+ */
+export function contentTypeFromKey(category: UploadCategory, key: string): string | null {
+  const ext = extensionOf(key);
+  if (!ext) return null;
+  const match = Object.entries(RULES_BY_CATEGORY[category]).find(([, rule]) => rule.ext.includes(ext));
+  return match?.[0] ?? null;
+}
+
 export interface FileDescriptor {
   filename: string;
   contentType: string;
