@@ -910,10 +910,40 @@ model Eulogy {
   model      String
   language   String         @default("en") // English at MVP [GAP §5]
   version    Int            @default(1)
+
+  // Personal message written by the user, shown alongside the eulogy. Stored
+  // as-is — it is NOT sent to the AI or rewritten on regenerate. [ER-004]
+  message    String?        @db.Text
+  // Photos and videos attached to the eulogy (presign -> S3, category=eulogy).
+  media      EulogyMedia[]
+
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
 
   @@index([ownerId])
+}
+
+enum EulogyMediaKind {
+  PHOTO
+  VIDEO
+}
+
+/// A photo or video attached to a eulogy [ER-004]. Bytes live in S3 under
+/// eulogies/{ownerId}/; sizeBytes is the real (HEADed) size, charged to the
+/// owner's storageUsedBytes on create and refunded when the eulogy is deleted.
+model EulogyMedia {
+  id          String          @id @default(uuid()) @db.Uuid
+  eulogyId    String          @db.Uuid
+  eulogy      Eulogy          @relation(fields: [eulogyId], references: [id], onDelete: Cascade)
+  kind        EulogyMediaKind
+  fileKey     String          @unique
+  contentType String
+  sizeBytes   BigInt          @default(0)
+  caption     String?         @db.VarChar(500)
+  sortOrder   Int             @default(0)
+  createdAt   DateTime        @default(now())
+
+  @@index([eulogyId, kind, sortOrder])
 }
 
 /// Append-only log of successful AI eulogy-generation calls (one row per

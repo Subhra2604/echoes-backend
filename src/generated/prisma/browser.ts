@@ -140,6 +140,13 @@ export type TimelineEvent = Prisma.TimelineEventModel
  */
 export type Eulogy = Prisma.EulogyModel
 /**
+ * Model EulogyMedia
+ * A photo or video attached to a eulogy [ER-004]. Bytes live in S3 under
+ * eulogies/{ownerId}/; sizeBytes is the real (HEADed) size, charged to the
+ * owner's storageUsedBytes on create and refunded when the eulogy is deleted.
+ */
+export type EulogyMedia = Prisma.EulogyMediaModel
+/**
  * Model EulogyGeneration
  * Append-only log of successful AI eulogy-generation calls (one row per
  * `generateEulogy()` invocation from either `createEulogy` or

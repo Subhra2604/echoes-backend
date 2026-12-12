@@ -406,6 +406,7 @@ export const ModelName = {
   StorySubmission: 'StorySubmission',
   TimelineEvent: 'TimelineEvent',
   Eulogy: 'Eulogy',
+  EulogyMedia: 'EulogyMedia',
   EulogyGeneration: 'EulogyGeneration',
   AiPrompt: 'AiPrompt',
   ImageAgingJob: 'ImageAgingJob',
@@ -438,7 +439,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "oAuthAccount" | "session" | "emailVerificationToken" | "subscription" | "vault" | "vaultFolder" | "vaultItem" | "guardianInvitation" | "guardian" | "memorialActivation" | "timeCapsule" | "capsuleRecipient" | "capsuleDelivery" | "memorialPage" | "memorialPagePhoto" | "memorialPageCollaborator" | "memorialPageInvitation" | "guestbookEntry" | "storySubmission" | "timelineEvent" | "eulogy" | "eulogyGeneration" | "aiPrompt" | "imageAgingJob" | "notification" | "deviceToken" | "auditLog" | "memory" | "folder" | "tag" | "memoryTag" | "voiceRecording" | "contact" | "group" | "groupParticipant" | "contentShare" | "scheduledMessage" | "scheduledMessageRecipient"
+    modelProps: "user" | "oAuthAccount" | "session" | "emailVerificationToken" | "subscription" | "vault" | "vaultFolder" | "vaultItem" | "guardianInvitation" | "guardian" | "memorialActivation" | "timeCapsule" | "capsuleRecipient" | "capsuleDelivery" | "memorialPage" | "memorialPagePhoto" | "memorialPageCollaborator" | "memorialPageInvitation" | "guestbookEntry" | "storySubmission" | "timelineEvent" | "eulogy" | "eulogyMedia" | "eulogyGeneration" | "aiPrompt" | "imageAgingJob" | "notification" | "deviceToken" | "auditLog" | "memory" | "folder" | "tag" | "memoryTag" | "voiceRecording" | "contact" | "group" | "groupParticipant" | "contentShare" | "scheduledMessage" | "scheduledMessageRecipient"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2067,6 +2068,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EulogyCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EulogyCountAggregateOutputType> | number
+        }
+      }
+    }
+    EulogyMedia: {
+      payload: Prisma.$EulogyMediaPayload<ExtArgs>
+      fields: Prisma.EulogyMediaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EulogyMediaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EulogyMediaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>
+        }
+        findFirst: {
+          args: Prisma.EulogyMediaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EulogyMediaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>
+        }
+        findMany: {
+          args: Prisma.EulogyMediaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>[]
+        }
+        create: {
+          args: Prisma.EulogyMediaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>
+        }
+        createMany: {
+          args: Prisma.EulogyMediaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EulogyMediaCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>[]
+        }
+        delete: {
+          args: Prisma.EulogyMediaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>
+        }
+        update: {
+          args: Prisma.EulogyMediaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>
+        }
+        deleteMany: {
+          args: Prisma.EulogyMediaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EulogyMediaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EulogyMediaUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>[]
+        }
+        upsert: {
+          args: Prisma.EulogyMediaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EulogyMediaPayload>
+        }
+        aggregate: {
+          args: Prisma.EulogyMediaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEulogyMedia>
+        }
+        groupBy: {
+          args: Prisma.EulogyMediaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EulogyMediaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EulogyMediaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EulogyMediaCountAggregateOutputType> | number
         }
       }
     }
@@ -3708,11 +3783,27 @@ export const EulogyScalarFieldEnum = {
   model: 'model',
   language: 'language',
   version: 'version',
+  message: 'message',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EulogyScalarFieldEnum = (typeof EulogyScalarFieldEnum)[keyof typeof EulogyScalarFieldEnum]
+
+
+export const EulogyMediaScalarFieldEnum = {
+  id: 'id',
+  eulogyId: 'eulogyId',
+  kind: 'kind',
+  fileKey: 'fileKey',
+  contentType: 'contentType',
+  sizeBytes: 'sizeBytes',
+  caption: 'caption',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type EulogyMediaScalarFieldEnum = (typeof EulogyMediaScalarFieldEnum)[keyof typeof EulogyMediaScalarFieldEnum]
 
 
 export const EulogyGenerationScalarFieldEnum = {
@@ -4336,6 +4427,20 @@ export type ListEnumEulogyProviderFieldRefInput<$PrismaModel> = FieldRefInputTyp
 
 
 /**
+ * Reference to a field of type 'EulogyMediaKind'
+ */
+export type EnumEulogyMediaKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EulogyMediaKind'>
+    
+
+
+/**
+ * Reference to a field of type 'EulogyMediaKind[]'
+ */
+export type ListEnumEulogyMediaKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EulogyMediaKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'ImageAgingStatus'
  */
 export type EnumImageAgingStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ImageAgingStatus'>
@@ -4662,6 +4767,7 @@ export type GlobalOmitConfig = {
   storySubmission?: Prisma.StorySubmissionOmit
   timelineEvent?: Prisma.TimelineEventOmit
   eulogy?: Prisma.EulogyOmit
+  eulogyMedia?: Prisma.EulogyMediaOmit
   eulogyGeneration?: Prisma.EulogyGenerationOmit
   aiPrompt?: Prisma.AiPromptOmit
   imageAgingJob?: Prisma.ImageAgingJobOmit

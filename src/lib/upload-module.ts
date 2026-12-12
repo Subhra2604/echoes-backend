@@ -32,13 +32,14 @@ import { logger } from './logger.js';
 
 // ── Categories ───────────────────────────────────────────────────────────────
 
-export type UploadCategory = 'profile' | 'memory' | 'voice';
+export type UploadCategory = 'profile' | 'memory' | 'voice' | 'eulogy';
 
 /** S3 top-level prefix per category: profiles/{userId}/, memories/{userId}/, … */
 const CATEGORY_PREFIX: Record<UploadCategory, string> = {
   profile: 'profiles',
   memory: 'memories',
   voice: 'voices',
+  eulogy: 'eulogies',
 };
 
 // ── Allowed types per category ───────────────────────────────────────────────
@@ -103,10 +104,23 @@ const VOICE_RULES: Record<string, MimeRule> = {
   'audio/ogg': { ext: ['ogg'], maxBytes: 100 * MB },   // add if needed
 };
 
+// Eulogy attachments [ER-004]: photos and videos only, same caps as memories.
+const EULOGY_RULES: Record<string, MimeRule> = {
+  'image/jpeg': { ext: ['jpg', 'jpeg'], maxBytes: 50 * MB },
+  'image/png': { ext: ['png'], maxBytes: 50 * MB },
+  'image/webp': { ext: ['webp'], maxBytes: 50 * MB },
+  'image/heic': { ext: ['heic'], maxBytes: 50 * MB },
+  'image/heif': { ext: ['heif'], maxBytes: 50 * MB },
+  'video/mp4': { ext: ['mp4'], maxBytes: 500 * MB },
+  'video/quicktime': { ext: ['mov'], maxBytes: 500 * MB },
+  'video/webm': { ext: ['webm'], maxBytes: 500 * MB },
+};
+
 const RULES_BY_CATEGORY: Record<UploadCategory, Record<string, MimeRule>> = {
   profile: PROFILE_RULES,
   memory: MEMORY_RULES,
   voice: VOICE_RULES,
+  eulogy: EULOGY_RULES,
 };
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -221,6 +235,7 @@ export function validateFile(
  *   profiles/{userId}/{uuid}/{safe-filename}
  *   memories/{userId}/{uuid}/{safe-filename}
  *   voices/{userId}/{uuid}/{safe-filename}
+ *   eulogies/{userId}/{uuid}/{safe-filename}
  *
  * The UUID segment guarantees uniqueness (re-uploading the same filename never
  * collides) and every object stays scoped under the owning user's prefix, which

@@ -73,6 +73,7 @@ export const ModelName = {
   StorySubmission: 'StorySubmission',
   TimelineEvent: 'TimelineEvent',
   Eulogy: 'Eulogy',
+  EulogyMedia: 'EulogyMedia',
   EulogyGeneration: 'EulogyGeneration',
   AiPrompt: 'AiPrompt',
   ImageAgingJob: 'ImageAgingJob',
@@ -449,11 +450,27 @@ export const EulogyScalarFieldEnum = {
   model: 'model',
   language: 'language',
   version: 'version',
+  message: 'message',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type EulogyScalarFieldEnum = (typeof EulogyScalarFieldEnum)[keyof typeof EulogyScalarFieldEnum]
+
+
+export const EulogyMediaScalarFieldEnum = {
+  id: 'id',
+  eulogyId: 'eulogyId',
+  kind: 'kind',
+  fileKey: 'fileKey',
+  contentType: 'contentType',
+  sizeBytes: 'sizeBytes',
+  caption: 'caption',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type EulogyMediaScalarFieldEnum = (typeof EulogyMediaScalarFieldEnum)[keyof typeof EulogyMediaScalarFieldEnum]
 
 
 export const EulogyGenerationScalarFieldEnum = {

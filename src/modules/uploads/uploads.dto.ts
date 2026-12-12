@@ -6,7 +6,7 @@ import { z } from 'zod';
  * validation rule set the shared upload module applies.
  */
 
-export const uploadCategory = z.enum(['profile', 'memory', 'voice']);
+export const uploadCategory = z.enum(['profile', 'memory', 'voice', 'eulogy']);
 
 const presignFileSchema = z.object({
   filename: z.string().min(1).max(255),

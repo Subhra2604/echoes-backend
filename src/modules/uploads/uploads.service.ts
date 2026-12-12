@@ -91,12 +91,13 @@ export async function removeFile(userId: string, input: DeleteFileInput) {
 
 /** Issue a short-lived signed GET URL for an object the caller owns. */
 export async function signedUrl(userId: string, q: SignedUrlQuery) {
-  // Any of the three category prefixes is acceptable, but the object must be
-  // under this user's namespace.
+  // Any category prefix is acceptable, but the object must be under this
+  // user's namespace.
   const owned =
     q.key.startsWith(`profiles/${userId}/`) ||
     q.key.startsWith(`memories/${userId}/`) ||
-    q.key.startsWith(`voices/${userId}/`);
+    q.key.startsWith(`voices/${userId}/`) ||
+    q.key.startsWith(`eulogies/${userId}/`);
   if (!owned) throw Errors.forbidden('You do not have access to this file');
 
   const url = await generateSignedDownloadUrl(q.key, q.expiresSec ?? 900);

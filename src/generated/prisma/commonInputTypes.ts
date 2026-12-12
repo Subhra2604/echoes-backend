@@ -623,6 +623,23 @@ export type EnumEulogyProviderWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumEulogyProviderFilter<$PrismaModel>
 }
 
+export type EnumEulogyMediaKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.EulogyMediaKind | Prisma.EnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEulogyMediaKindFilter<$PrismaModel> | $Enums.EulogyMediaKind
+}
+
+export type EnumEulogyMediaKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EulogyMediaKind | Prisma.EnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEulogyMediaKindWithAggregatesFilter<$PrismaModel> | $Enums.EulogyMediaKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEulogyMediaKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEulogyMediaKindFilter<$PrismaModel>
+}
+
 export type EnumImageAgingStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.ImageAgingStatus | Prisma.EnumImageAgingStatusFieldRefInput<$PrismaModel>
   in?: $Enums.ImageAgingStatus[] | Prisma.ListEnumImageAgingStatusFieldRefInput<$PrismaModel>
@@ -1484,6 +1501,23 @@ export type NestedEnumEulogyProviderWithAggregatesFilter<$PrismaModel = never> =
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumEulogyProviderFilter<$PrismaModel>
   _max?: Prisma.NestedEnumEulogyProviderFilter<$PrismaModel>
+}
+
+export type NestedEnumEulogyMediaKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.EulogyMediaKind | Prisma.EnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEulogyMediaKindFilter<$PrismaModel> | $Enums.EulogyMediaKind
+}
+
+export type NestedEnumEulogyMediaKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EulogyMediaKind | Prisma.EnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  in?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EulogyMediaKind[] | Prisma.ListEnumEulogyMediaKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEulogyMediaKindWithAggregatesFilter<$PrismaModel> | $Enums.EulogyMediaKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEulogyMediaKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEulogyMediaKindFilter<$PrismaModel>
 }
 
 export type NestedEnumImageAgingStatusFilter<$PrismaModel = never> = {

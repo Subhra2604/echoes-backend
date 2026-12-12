@@ -44,6 +44,7 @@ export type EulogyMinAggregateOutputType = {
   model: string | null
   language: string | null
   version: number | null
+  message: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type EulogyMaxAggregateOutputType = {
   model: string | null
   language: string | null
   version: number | null
+  message: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -73,6 +75,7 @@ export type EulogyCountAggregateOutputType = {
   model: number
   language: number
   version: number
+  message: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -97,6 +100,7 @@ export type EulogyMinAggregateInputType = {
   model?: true
   language?: true
   version?: true
+  message?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -111,6 +115,7 @@ export type EulogyMaxAggregateInputType = {
   model?: true
   language?: true
   version?: true
+  message?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -126,6 +131,7 @@ export type EulogyCountAggregateInputType = {
   model?: true
   language?: true
   version?: true
+  message?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -228,6 +234,7 @@ export type EulogyGroupByOutputType = {
   model: string
   language: string
   version: number
+  message: string | null
   createdAt: Date
   updatedAt: Date
   _count: EulogyCountAggregateOutputType | null
@@ -266,9 +273,11 @@ export type EulogyWhereInput = {
   model?: Prisma.StringFilter<"Eulogy"> | string
   language?: Prisma.StringFilter<"Eulogy"> | string
   version?: Prisma.IntFilter<"Eulogy"> | number
+  message?: Prisma.StringNullableFilter<"Eulogy"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Eulogy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Eulogy"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  media?: Prisma.EulogyMediaListRelationFilter
 }
 
 export type EulogyOrderByWithRelationInput = {
@@ -282,9 +291,11 @@ export type EulogyOrderByWithRelationInput = {
   model?: Prisma.SortOrder
   language?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  message?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
+  media?: Prisma.EulogyMediaOrderByRelationAggregateInput
 }
 
 export type EulogyWhereUniqueInput = Prisma.AtLeast<{
@@ -301,9 +312,11 @@ export type EulogyWhereUniqueInput = Prisma.AtLeast<{
   model?: Prisma.StringFilter<"Eulogy"> | string
   language?: Prisma.StringFilter<"Eulogy"> | string
   version?: Prisma.IntFilter<"Eulogy"> | number
+  message?: Prisma.StringNullableFilter<"Eulogy"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Eulogy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Eulogy"> | Date | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  media?: Prisma.EulogyMediaListRelationFilter
 }, "id">
 
 export type EulogyOrderByWithAggregationInput = {
@@ -317,6 +330,7 @@ export type EulogyOrderByWithAggregationInput = {
   model?: Prisma.SortOrder
   language?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  message?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.EulogyCountOrderByAggregateInput
@@ -340,6 +354,7 @@ export type EulogyScalarWhereWithAggregatesInput = {
   model?: Prisma.StringWithAggregatesFilter<"Eulogy"> | string
   language?: Prisma.StringWithAggregatesFilter<"Eulogy"> | string
   version?: Prisma.IntWithAggregatesFilter<"Eulogy"> | number
+  message?: Prisma.StringNullableWithAggregatesFilter<"Eulogy"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Eulogy"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Eulogy"> | Date | string
 }
@@ -354,9 +369,11 @@ export type EulogyCreateInput = {
   model: string
   language?: string
   version?: number
+  message?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   owner: Prisma.UserCreateNestedOneWithoutEulogiesInput
+  media?: Prisma.EulogyMediaCreateNestedManyWithoutEulogyInput
 }
 
 export type EulogyUncheckedCreateInput = {
@@ -370,8 +387,10 @@ export type EulogyUncheckedCreateInput = {
   model: string
   language?: string
   version?: number
+  message?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  media?: Prisma.EulogyMediaUncheckedCreateNestedManyWithoutEulogyInput
 }
 
 export type EulogyUpdateInput = {
@@ -384,9 +403,11 @@ export type EulogyUpdateInput = {
   model?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   owner?: Prisma.UserUpdateOneRequiredWithoutEulogiesNestedInput
+  media?: Prisma.EulogyMediaUpdateManyWithoutEulogyNestedInput
 }
 
 export type EulogyUncheckedUpdateInput = {
@@ -400,8 +421,10 @@ export type EulogyUncheckedUpdateInput = {
   model?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  media?: Prisma.EulogyMediaUncheckedUpdateManyWithoutEulogyNestedInput
 }
 
 export type EulogyCreateManyInput = {
@@ -415,6 +438,7 @@ export type EulogyCreateManyInput = {
   model: string
   language?: string
   version?: number
+  message?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -429,6 +453,7 @@ export type EulogyUpdateManyMutationInput = {
   model?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -444,6 +469,7 @@ export type EulogyUncheckedUpdateManyInput = {
   model?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -469,6 +495,7 @@ export type EulogyCountOrderByAggregateInput = {
   model?: Prisma.SortOrder
   language?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  message?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -487,6 +514,7 @@ export type EulogyMaxOrderByAggregateInput = {
   model?: Prisma.SortOrder
   language?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  message?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -501,12 +529,18 @@ export type EulogyMinOrderByAggregateInput = {
   model?: Prisma.SortOrder
   language?: Prisma.SortOrder
   version?: Prisma.SortOrder
+  message?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type EulogySumOrderByAggregateInput = {
   version?: Prisma.SortOrder
+}
+
+export type EulogyScalarRelationFilter = {
+  is?: Prisma.EulogyWhereInput
+  isNot?: Prisma.EulogyWhereInput
 }
 
 export type EulogyCreateNestedManyWithoutOwnerInput = {
@@ -555,6 +589,20 @@ export type EnumEulogyProviderFieldUpdateOperationsInput = {
   set?: $Enums.EulogyProvider
 }
 
+export type EulogyCreateNestedOneWithoutMediaInput = {
+  create?: Prisma.XOR<Prisma.EulogyCreateWithoutMediaInput, Prisma.EulogyUncheckedCreateWithoutMediaInput>
+  connectOrCreate?: Prisma.EulogyCreateOrConnectWithoutMediaInput
+  connect?: Prisma.EulogyWhereUniqueInput
+}
+
+export type EulogyUpdateOneRequiredWithoutMediaNestedInput = {
+  create?: Prisma.XOR<Prisma.EulogyCreateWithoutMediaInput, Prisma.EulogyUncheckedCreateWithoutMediaInput>
+  connectOrCreate?: Prisma.EulogyCreateOrConnectWithoutMediaInput
+  upsert?: Prisma.EulogyUpsertWithoutMediaInput
+  connect?: Prisma.EulogyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EulogyUpdateToOneWithWhereWithoutMediaInput, Prisma.EulogyUpdateWithoutMediaInput>, Prisma.EulogyUncheckedUpdateWithoutMediaInput>
+}
+
 export type EulogyCreateWithoutOwnerInput = {
   id?: string
   pageId?: string | null
@@ -565,8 +613,10 @@ export type EulogyCreateWithoutOwnerInput = {
   model: string
   language?: string
   version?: number
+  message?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  media?: Prisma.EulogyMediaCreateNestedManyWithoutEulogyInput
 }
 
 export type EulogyUncheckedCreateWithoutOwnerInput = {
@@ -579,8 +629,10 @@ export type EulogyUncheckedCreateWithoutOwnerInput = {
   model: string
   language?: string
   version?: number
+  message?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  media?: Prisma.EulogyMediaUncheckedCreateNestedManyWithoutEulogyInput
 }
 
 export type EulogyCreateOrConnectWithoutOwnerInput = {
@@ -623,8 +675,89 @@ export type EulogyScalarWhereInput = {
   model?: Prisma.StringFilter<"Eulogy"> | string
   language?: Prisma.StringFilter<"Eulogy"> | string
   version?: Prisma.IntFilter<"Eulogy"> | number
+  message?: Prisma.StringNullableFilter<"Eulogy"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Eulogy"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Eulogy"> | Date | string
+}
+
+export type EulogyCreateWithoutMediaInput = {
+  id?: string
+  pageId?: string | null
+  deceasedName?: string | null
+  promptAnswers: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draftText: string
+  provider?: $Enums.EulogyProvider
+  model: string
+  language?: string
+  version?: number
+  message?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  owner: Prisma.UserCreateNestedOneWithoutEulogiesInput
+}
+
+export type EulogyUncheckedCreateWithoutMediaInput = {
+  id?: string
+  ownerId: string
+  pageId?: string | null
+  deceasedName?: string | null
+  promptAnswers: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draftText: string
+  provider?: $Enums.EulogyProvider
+  model: string
+  language?: string
+  version?: number
+  message?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type EulogyCreateOrConnectWithoutMediaInput = {
+  where: Prisma.EulogyWhereUniqueInput
+  create: Prisma.XOR<Prisma.EulogyCreateWithoutMediaInput, Prisma.EulogyUncheckedCreateWithoutMediaInput>
+}
+
+export type EulogyUpsertWithoutMediaInput = {
+  update: Prisma.XOR<Prisma.EulogyUpdateWithoutMediaInput, Prisma.EulogyUncheckedUpdateWithoutMediaInput>
+  create: Prisma.XOR<Prisma.EulogyCreateWithoutMediaInput, Prisma.EulogyUncheckedCreateWithoutMediaInput>
+  where?: Prisma.EulogyWhereInput
+}
+
+export type EulogyUpdateToOneWithWhereWithoutMediaInput = {
+  where?: Prisma.EulogyWhereInput
+  data: Prisma.XOR<Prisma.EulogyUpdateWithoutMediaInput, Prisma.EulogyUncheckedUpdateWithoutMediaInput>
+}
+
+export type EulogyUpdateWithoutMediaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deceasedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promptAnswers?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draftText?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumEulogyProviderFieldUpdateOperationsInput | $Enums.EulogyProvider
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  owner?: Prisma.UserUpdateOneRequiredWithoutEulogiesNestedInput
+}
+
+export type EulogyUncheckedUpdateWithoutMediaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  pageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deceasedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  promptAnswers?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draftText?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.EnumEulogyProviderFieldUpdateOperationsInput | $Enums.EulogyProvider
+  model?: Prisma.StringFieldUpdateOperationsInput | string
+  language?: Prisma.StringFieldUpdateOperationsInput | string
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type EulogyCreateManyOwnerInput = {
@@ -637,6 +770,7 @@ export type EulogyCreateManyOwnerInput = {
   model: string
   language?: string
   version?: number
+  message?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -651,8 +785,10 @@ export type EulogyUpdateWithoutOwnerInput = {
   model?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  media?: Prisma.EulogyMediaUpdateManyWithoutEulogyNestedInput
 }
 
 export type EulogyUncheckedUpdateWithoutOwnerInput = {
@@ -665,8 +801,10 @@ export type EulogyUncheckedUpdateWithoutOwnerInput = {
   model?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  media?: Prisma.EulogyMediaUncheckedUpdateManyWithoutEulogyNestedInput
 }
 
 export type EulogyUncheckedUpdateManyWithoutOwnerInput = {
@@ -679,10 +817,40 @@ export type EulogyUncheckedUpdateManyWithoutOwnerInput = {
   model?: Prisma.StringFieldUpdateOperationsInput | string
   language?: Prisma.StringFieldUpdateOperationsInput | string
   version?: Prisma.IntFieldUpdateOperationsInput | number
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type EulogyCountOutputType
+ */
+
+export type EulogyCountOutputType = {
+  media: number
+}
+
+export type EulogyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  media?: boolean | EulogyCountOutputTypeCountMediaArgs
+}
+
+/**
+ * EulogyCountOutputType without action
+ */
+export type EulogyCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EulogyCountOutputType
+   */
+  select?: Prisma.EulogyCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * EulogyCountOutputType without action
+ */
+export type EulogyCountOutputTypeCountMediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EulogyMediaWhereInput
+}
 
 
 export type EulogySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -696,9 +864,12 @@ export type EulogySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   model?: boolean
   language?: boolean
   version?: boolean
+  message?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  media?: boolean | Prisma.Eulogy$mediaArgs<ExtArgs>
+  _count?: boolean | Prisma.EulogyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["eulogy"]>
 
 export type EulogySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -712,6 +883,7 @@ export type EulogySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   model?: boolean
   language?: boolean
   version?: boolean
+  message?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -728,6 +900,7 @@ export type EulogySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   model?: boolean
   language?: boolean
   version?: boolean
+  message?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -744,13 +917,16 @@ export type EulogySelectScalar = {
   model?: boolean
   language?: boolean
   version?: boolean
+  message?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EulogyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "pageId" | "deceasedName" | "promptAnswers" | "draftText" | "provider" | "model" | "language" | "version" | "createdAt" | "updatedAt", ExtArgs["result"]["eulogy"]>
+export type EulogyOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "ownerId" | "pageId" | "deceasedName" | "promptAnswers" | "draftText" | "provider" | "model" | "language" | "version" | "message" | "createdAt" | "updatedAt", ExtArgs["result"]["eulogy"]>
 export type EulogyInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  media?: boolean | Prisma.Eulogy$mediaArgs<ExtArgs>
+  _count?: boolean | Prisma.EulogyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EulogyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -763,6 +939,7 @@ export type $EulogyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "Eulogy"
   objects: {
     owner: Prisma.$UserPayload<ExtArgs>
+    media: Prisma.$EulogyMediaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -775,6 +952,7 @@ export type $EulogyPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     model: string
     language: string
     version: number
+    message: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["eulogy"]>
@@ -1172,6 +1350,7 @@ readonly fields: EulogyFieldRefs;
 export interface Prisma__EulogyClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  media<T extends Prisma.Eulogy$mediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Eulogy$mediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EulogyMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1211,6 +1390,7 @@ export interface EulogyFieldRefs {
   readonly model: Prisma.FieldRef<"Eulogy", 'String'>
   readonly language: Prisma.FieldRef<"Eulogy", 'String'>
   readonly version: Prisma.FieldRef<"Eulogy", 'Int'>
+  readonly message: Prisma.FieldRef<"Eulogy", 'String'>
   readonly createdAt: Prisma.FieldRef<"Eulogy", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Eulogy", 'DateTime'>
 }
@@ -1611,6 +1791,30 @@ export type EulogyDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many Eulogies to delete.
    */
   limit?: number
+}
+
+/**
+ * Eulogy.media
+ */
+export type Eulogy$mediaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EulogyMedia
+   */
+  select?: Prisma.EulogyMediaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EulogyMedia
+   */
+  omit?: Prisma.EulogyMediaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EulogyMediaInclude<ExtArgs> | null
+  where?: Prisma.EulogyMediaWhereInput
+  orderBy?: Prisma.EulogyMediaOrderByWithRelationInput | Prisma.EulogyMediaOrderByWithRelationInput[]
+  cursor?: Prisma.EulogyMediaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EulogyMediaScalarFieldEnum | Prisma.EulogyMediaScalarFieldEnum[]
 }
 
 /**

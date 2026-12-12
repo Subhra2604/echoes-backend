@@ -435,6 +435,7 @@ registry.registerPath({
 // ── Eulogies ──────────────────────────────────────────────────────────────────
 registry.registerPath({
   method: 'post', path: '/api/eulogies', tags: ['Eulogies'], summary: 'Generate an AI eulogy (stored, versioned)', security: secured,
+  description: 'Optional attachments: `photos` (max 20) and `videos` (max 5), each `[{ fileKey, caption? }]`, plus a personal `message` (max 5000 chars, stored as written and NOT sent to the AI). Send photos, videos, both or neither. To attach a file: (1) POST /api/uploads/presign with category=eulogy, (2) upload to the returned S3 URL, (3) put the returned `key` here as `fileKey`. Files are checked (ownership, type, present in S3, storage quota) before the AI draft is generated, so a bad file never uses up an allowance. Every eulogy response includes `message`, `photos` and `videos` (each with a 15-minute signed `fileUrl`). Deleting a eulogy deletes its files and frees their storage.',
   request: { body: J(generateEulogySchema) },
   responses: { 201: { description: 'Generated draft', ...J(Obj) }, ...errs(400, 401) },
 });
@@ -448,7 +449,8 @@ registry.registerPath({
   responses: { 200: { description: 'Eulogy', ...J(Obj) }, ...errs(401, 404) },
 });
 registry.registerPath({
-  method: 'patch', path: '/api/eulogies/{eulogyId}', tags: ['Eulogies'], summary: 'Edit a eulogy draft (bumps version)', security: secured,
+  method: 'patch', path: '/api/eulogies/{eulogyId}', tags: ['Eulogies'], summary: 'Edit a eulogy: text, message, photos, videos', security: secured,
+  description: 'No AI call and no allowance used. Every field is optional (send at least one). `draftText` change bumps `version`. `message`: new text, or null/"" to clear. `photos` / `videos` (`[{ fileKey, caption? }]`): when sent, the FULL new list for that kind — files already on the eulogy are kept (caption and order updated), new files (presign category=eulogy) are checked and charged to storage, files left out are deleted and their storage refunded; `[]` removes all. Omit a list to leave it unchanged.',
   request: { params: eulogyIdParam, body: J(reviseEulogySchema) },
   responses: { 200: { description: 'Updated', ...J(Obj) }, ...errs(400, 401, 404) },
 });
@@ -597,7 +599,7 @@ registry.registerPath({
   method: 'post', path: '/api/uploads/presign', tags: ['Uploads'],
   summary: 'Request presigned S3 upload URL(s)',
   description:
-    'Validates each file (MIME + extension + size) for the given category and returns a presigned POST per file. The client uploads bytes directly to S3 — the API never proxies file data. `category` is one of profile | memory | voice and selects the allow-list + size caps.',
+    'Validates each file (MIME + extension + size) for the given category and returns a presigned POST per file. The client uploads bytes directly to S3 — the API never proxies file data. `category` is one of profile | memory | voice | eulogy and selects the allow-list + size caps (eulogy = photos and videos attached to a eulogy).',
   security: secured,
   request: { body: J(presignSchema) },
   responses: {

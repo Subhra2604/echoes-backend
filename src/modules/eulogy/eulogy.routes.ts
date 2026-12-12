@@ -35,7 +35,7 @@ eulogyRouter.patch(
   '/:eulogyId',
   validate({ params: eulogyIdParam, body: reviseEulogySchema }),
   asyncHandler(async (req, res) => {
-    res.json(await e.reviseEulogy(req.auth!.userId, req.params.eulogyId, req.body.draftText));
+    res.json(await e.reviseEulogy(req.auth!.userId, req.params.eulogyId, req.body));
   }),
 );
 

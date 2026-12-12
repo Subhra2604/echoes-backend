@@ -292,6 +292,14 @@ export const WrittenVaultStatus = {
 export type WrittenVaultStatus = (typeof WrittenVaultStatus)[keyof typeof WrittenVaultStatus]
 
 
+export const EulogyMediaKind = {
+  PHOTO: 'PHOTO',
+  VIDEO: 'VIDEO'
+} as const
+
+export type EulogyMediaKind = (typeof EulogyMediaKind)[keyof typeof EulogyMediaKind]
+
+
 export const ImageAgingStatus = {
   QUEUED: 'QUEUED',
   PROCESSING: 'PROCESSING',
