@@ -202,7 +202,7 @@ registry.registerPath({
 // ── Users ─────────────────────────────────────────────────────────────────────
 registry.registerPath({
   method: 'get', path: '/api/users/me', tags: ['Users'], summary: 'Current user (plan, storage, ads flag)', security: secured,
-  description: 'Includes `avatar` ({ fileKey, contentType, fileUrl }; `fileUrl` is a signed URL valid for 1 hour; `null` when the user has no profile photo) alongside the raw `avatarKey`. Also includes `daysSinceLastVoiceRecording`: whole calendar days (in the user\'s profile timezone) since their most recent non-deleted voice recording — 0 = today, 1 = yesterday, 2 = day before yesterday. `null` if they have never recorded one.',
+  description: 'Includes `avatar` ({ fileKey, contentType, fileUrl }; `fileUrl` is a signed URL valid for 1 hour; `null` when the user has no profile photo) alongside the raw `avatarKey`. Also includes `daysSinceLastVoiceRecording`: whole calendar days (in the user\'s profile timezone) since their most recent non-deleted voice recording — 0 = today, 1 = yesterday, 2 = day before yesterday. `null` if they have never recorded one. Also includes `stats` for the home-screen Your Legacy cards: `memoriesStored` (non-deleted memories, same set as GET /memories), `messagesScheduled` (scheduled messages still PENDING delivery) and `guardianAssigned` (true when the user has at least one contact-based guardian or an accepted guardian invitation).',
   responses: { 200: { description: 'Current user', ...J(Obj) }, ...errs(401) },
 });
 registry.registerPath({

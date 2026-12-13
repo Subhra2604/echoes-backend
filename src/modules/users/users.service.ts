@@ -30,7 +30,7 @@ async function buildAvatar(avatarKey: string | null) {
 }
 
 export async function getMe(userId: string) {
-  const [user, lastRecording] = await Promise.all([
+  const [user, lastRecording, memoriesStored, messagesScheduled, contactGuardians, acceptedGuardianInvites] = await Promise.all([
     prisma.user.findUniqueOrThrow({
       where: { id: userId },
       select: {
@@ -51,6 +51,13 @@ export async function getMe(userId: string) {
       orderBy: { createdAt: 'desc' },
       select: { createdAt: true },
     }),
+    // Same filter as GET /api/memories (non-deleted, notes + media).
+    prisma.memory.count({ where: { userId, deletedAt: null } }),
+    // Still waiting to be delivered (sent, failed and cancelled ones excluded).
+    prisma.scheduledMessage.count({ where: { ownerId: userId, status: 'PENDING' } }),
+    // Two guardian flows exist: contact-based assignment and accepted email invites.
+    prisma.guardian.count({ where: { ownerId: userId } }),
+    prisma.guardianInvitation.count({ where: { ownerId: userId, status: 'ACCEPTED' } }),
   ]);
   const plan = user.plan as SubscriptionPlan;
   const { subscription: row, ...rest } = user;
@@ -72,6 +79,12 @@ export async function getMe(userId: string) {
     daysSinceLastVoiceRecording: lastRecording
       ? calendarDaysBetween(lastRecording.createdAt, new Date(), user.timezone)
       : null,
+    // Home-screen "Your Legacy" cards.
+    stats: {
+      memoriesStored,
+      messagesScheduled,
+      guardianAssigned: contactGuardians + acceptedGuardianInvites > 0,
+    },
   };
 }
 
